@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SÜRÜDIŞI — Günlük anket</title>
+<title>STRAY — Günlük anket</title>
 <meta name="description" content="Her gün 7 soru. Herkesin aklına geleni değil, kimsenin aklına gelmeyeni söyle. Sürünün dışına çık.">
 <meta name="theme-color" content="#0f1317">
-<meta property="og:title" content="SÜRÜDIŞI">
+<meta property="og:title" content="STRAY">
 <meta property="og:description" content="Her gün 7 soru. Kalabalığa karışma, sürünün dışına çık.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' shape-rendering='crispEdges'%3E%3Crect width='10' height='12' fill='%230f1317'/%3E%3Crect x='4' y='1' width='3' height='3' fill='%23f0c39f'/%3E%3Crect x='3' y='4' width='5' height='4' fill='%23ff5f45'/%3E%3Crect x='3' y='4' width='5' height='1' fill='%23ffd166'/%3E%3Crect x='4' y='8' width='1' height='3' fill='%23602a20'/%3E%3Crect x='6' y='8' width='1' height='3' fill='%23602a20'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -168,7 +168,7 @@
 <div id="labels"></div>
 
 <header class="top">
-  <div class="logo" aria-label="Sürüdışı">SÜRÜ<span>DIŞI</span></div>
+  <div class="logo" aria-label="Stray">STR<span>AY</span></div>
   <div class="pips" id="pips"></div>
   <div class="right">
     <div class="total"><small>SAPMA</small><span id="total">0</span></div>
@@ -735,7 +735,7 @@ function showEnd(rec){
   setPips();
 }
 function shareText(rec){
-  return `SÜRÜDIŞI #${ANKET_NO}\n${rec.results.map(r=>TIER_BY[r.t].sq).join('')}\nSapma ${rec.total}/700 · ${rankOf(rec.total)}\n${location.href.split('#')[0]}`;
+  return `STRAY #${ANKET_NO}\n${rec.results.map(r=>TIER_BY[r.t].sq).join('')}\nSapma ${rec.total}/700 · ${rankOf(rec.total)}\n${location.href.split('#')[0]}`;
 }
 
 let lbCache=null, lbAt=0;

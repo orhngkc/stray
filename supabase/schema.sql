@@ -1,4 +1,4 @@
--- SÜRÜDIŞI · Supabase şeması
+-- STRAY · Supabase şeması
 -- Tablolara doğrudan erişim yok (RLS açık, politika yok, anon'a tablo yetkisi yok).
 -- İstemci yalnızca aşağıdaki SECURITY DEFINER fonksiyonlarını çağırabilir.
 
