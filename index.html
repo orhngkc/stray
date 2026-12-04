@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SÜRÜDIŞI — Günlük anket</title>
+<meta name="description" content="Her gün 7 soru. Herkesin aklına geleni değil, kimsenin aklına gelmeyeni söyle. Sürünün dışına çık.">
+<meta name="theme-color" content="#0f1317">
+<meta property="og:title" content="SÜRÜDIŞI">
+<meta property="og:description" content="Her gün 7 soru. Kalabalığa karışma, sürünün dışına çık.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' shape-rendering='crispEdges'%3E%3Crect width='10' height='12' fill='%230f1317'/%3E%3Crect x='4' y='1' width='3' height='3' fill='%23f0c39f'/%3E%3Crect x='3' y='4' width='5' height='4' fill='%23ff5f45'/%3E%3Crect x='3' y='4' width='5' height='1' fill='%23ffd166'/%3E%3Crect x='4' y='8' width='1' height='3' fill='%23602a20'/%3E%3Crect x='6' y='8' width='1' height='3' fill='%23602a20'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://mfnwtfibyfkhyulxduhn.supabase.co">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1317; --panel:rgba(20,24,30,.94); --panel2:#171c23; --line:#29303a; --line2:#353d48;
+    --text:#e8eaed; --muted:#8a929c; --dim:#5d656f; --grey:#9aa1aa;
+    --coral:#ff5f45; --coral-d:#8a2716; --sun:#ffd166;
+    --disp:'Pixelify Sans', system-ui, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--mono);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input{font:inherit}
+
+  #cv{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;display:block}
+  .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 55%,transparent 55%,rgba(5,7,9,.55) 100%)}
+  #labels{position:fixed;inset:0;pointer-events:none}
+  .lbl{position:absolute;text-align:center;white-space:nowrap;font-family:var(--disp);font-size:13px;line-height:1.1;color:var(--dim);opacity:0;transition:opacity .45s, transform .45s;transform:translate(-50%,4px)}
+  .lbl b{display:block;font-weight:500;color:#a3abb4}
+  .lbl.show{opacity:1;transform:translate(-50%,0)}
+  .lbl.me b{color:var(--sun)}
+  .lbl.me{color:var(--coral)}
+  .lbl .you{display:inline-block;margin-top:3px;padding:1px 6px 2px;background:var(--sun);color:#1a1408;font-size:11px;font-weight:700}
+
+  /* top bar */
+  .top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;gap:12px;z-index:3}
+  .logo{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.02em;line-height:1;user-select:none}
+  .logo span{color:var(--coral)}
+  .pips{display:flex;gap:5px;position:absolute;left:50%;transform:translateX(-50%)}
+  .pip{width:12px;height:12px;background:#222830;box-shadow:inset 0 0 0 1px #333a44;transition:background .4s}
+  .pip.now{box-shadow:inset 0 0 0 2px var(--text)}
+  .right{display:flex;align-items:center;gap:14px}
+  .total{font-family:var(--disp);font-weight:700;font-size:22px;line-height:1;text-align:right;min-width:42px}
+  .total small{display:block;font-family:var(--mono);font-weight:400;font-size:9px;color:var(--muted);letter-spacing:.16em;margin-bottom:3px}
+  .icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(20,24,30,.7)}
+  .icon:hover{border-color:var(--line2);background:#1a2028}
+  .icon svg{width:18px;height:18px;shape-rendering:crispEdges}
+
+  /* question */
+  .card{position:fixed;top:60px;left:50%;transform:translateX(-50%);width:min(680px,calc(100% - 32px));text-align:center;z-index:3}
+  .card .k{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .card .k b{color:var(--text);font-weight:600}
+  .card h1{font-family:var(--disp);font-weight:700;font-size:min(clamp(28px,4.6vw,48px),6.4vh);line-height:1.05;margin-top:8px;text-shadow:0 3px 0 #05070a;letter-spacing:.005em}
+  .card .tip{font-size:13px;color:var(--muted);margin-top:10px}
+  .card.swap h1{animation:drop .5s cubic-bezier(.2,.9,.3,1.25)}
+  @keyframes drop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+
+  /* bottom bar */
+  .bar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(660px,calc(100% - 24px));z-index:3}
+  .play,.res{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:9px;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .res{display:none;padding:12px 14px;gap:16px}
+  .bar.result .play{display:none}
+  .bar.result .res{display:flex;animation:rise .35s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .timer{position:relative;width:44px;height:44px;flex:none}
+  .timer svg{width:44px;height:44px;transform:rotate(-90deg)}
+  .timer circle{fill:none;stroke-width:4}
+  .timer .bg{stroke:#252b33}
+  .timer .fg{stroke:var(--text);stroke-dasharray:113.1;transition:stroke .3s}
+  .timer.low .fg{stroke:var(--coral)}
+  .timer span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-weight:700;font-size:16px}
+  .timer.idle span{color:var(--muted)}
+  #inp{flex:1;min-width:0;font-size:18px;background:transparent;color:var(--text);border:0;outline:none;padding:10px 6px}
+  #inp::placeholder{color:#59616b}
+  .go{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:.04em;padding:11px 18px;background:var(--coral);color:#1a0b07;box-shadow:3px 3px 0 var(--coral-d);flex:none;transition:transform .08s, box-shadow .08s}
+  .go:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--coral-d)}
+  .go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--coral-d)}
+  .ghost{font-family:var(--disp);font-weight:500;font-size:16px;padding:10px 16px;border:1px solid var(--line2);color:var(--text)}
+  .ghost:hover{background:#1c222a}
+  .play.shake{animation:shake .35s}
+  @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  .msg{position:absolute;left:0;right:0;bottom:calc(100% + 10px);text-align:center;font-size:13px;color:var(--sun);opacity:0;transition:opacity .2s;pointer-events:none}
+  .msg.show{opacity:1}
+
+  .res .tier{font-family:var(--disp);font-weight:700;font-size:28px;line-height:1;flex:none;min-width:116px}
+  .res .desc{flex:1;font-size:13px;color:var(--muted);line-height:1.45}
+  .res .desc q{color:var(--text);quotes:"“" "”"}
+  .res .pts{font-family:var(--disp);font-weight:700;font-size:26px;flex:none}
+
+  /* sheets */
+  .modal{position:fixed;inset:0;display:none;place-items:center;z-index:6;background:rgba(8,10,13,.6);backdrop-filter:blur(3px)}
+  .modal.show{display:grid;animation:fade .25s}
+  @keyframes fade{from{opacity:0}}
+  .sheet{position:relative;width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--panel2);border:1px solid var(--line);box-shadow:8px 8px 0 #05070a;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes pop{from{transform:translateY(14px) scale(.98);opacity:0}}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;padding:14px 10px;font-family:var(--disp);font-weight:500;font-size:16px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--text);border-color:var(--coral)}
+  .pane{padding:24px 22px 22px;display:none;text-align:center}
+  .pane.on{display:block}
+  .k2{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .big{font-family:var(--disp);font-weight:700;font-size:72px;line-height:1;margin:12px 0 2px}
+  .big small{font-size:22px;color:var(--dim)}
+  .rank{font-family:var(--disp);font-weight:700;font-size:22px}
+  .where{font-size:12px;color:var(--muted);margin-top:6px;min-height:16px}
+  .squares{display:flex;justify-content:center;gap:6px;margin:18px 0}
+  .squares i{width:24px;height:24px;display:block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+  .rows{text-align:left;border-top:1px solid var(--line);margin:4px 0 18px}
+  .rows div{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+  .rows div b{font-weight:600;color:var(--text);text-align:right;white-space:nowrap}
+  .rows div b i{font-style:normal;color:var(--dim);margin-left:6px}
+  .name{display:flex;gap:8px;margin:0 0 14px}
+  .name input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:10px 12px;font-size:14px;outline:none}
+  .name input:focus{border-color:var(--coral)}
+  .sr{position:absolute;left:-9999px}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .next{margin-top:16px;font-size:12px;color:var(--muted)}
+  .next b{font-family:var(--disp);font-weight:700;font-size:15px;color:var(--text);margin-left:4px}
+
+  .lb{list-style:none;text-align:left;margin:10px 0 6px}
+  .lb li{display:grid;grid-template-columns:30px 1fr auto auto;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);font-size:13px}
+  .lb li .n{font-family:var(--disp);font-weight:700;color:var(--dim);font-size:15px}
+  .lb li:nth-child(1) .n{color:var(--sun)} .lb li:nth-child(2) .n{color:#cfd5db} .lb li:nth-child(3) .n{color:#d39a6a}
+  .lb li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb li .sq{display:flex;gap:2px}
+  .lb li .sq i{width:7px;height:7px;display:block}
+  .lb li .sc{font-family:var(--disp);font-weight:700;font-size:16px;min-width:36px;text-align:right}
+  .lb li.me{background:rgba(255,95,69,.10);box-shadow:inset 2px 0 0 var(--coral)}
+  .lb li.empty{display:block;padding:26px 0;color:var(--muted);text-align:center;border:0}
+  .meta{font-size:12px;color:var(--muted)}
+
+  .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-40px);background:var(--text);color:#111;font-family:var(--disp);font-weight:700;padding:8px 14px;z-index:9;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-height:640px){
+    .top{padding:10px 16px}
+    .card{top:46px}
+    .card .tip{margin-top:4px;font-size:12px}
+    .play{padding:6px}
+    .res{padding:10px 12px}
+  }
+  @media (max-width:640px){
+    .top{padding:12px 12px}
+    .logo{font-size:18px}
+    .pip{width:9px;height:9px}
+    .pips{gap:4px}
+    .total{font-size:18px}
+    .icon{width:32px;height:32px}
+    .right{gap:10px}
+    .card{top:52px}
+    .res{flex-wrap:wrap;gap:6px 14px}
+    .res .tier{min-width:0;font-size:24px}
+    .res .desc{flex-basis:100%;order:3}
+    .res .go{margin-left:auto}
+    .lbl{font-size:11px}
+    .big{font-size:60px}
+  }
+  @media (max-width:420px){ .pips{display:none} }
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+<div class="vignette"></div>
+<div id="labels"></div>
+
+<header class="top">
+  <div class="logo" aria-label="Sürüdışı">SÜRÜ<span>DIŞI</span></div>
+  <div class="pips" id="pips"></div>
+  <div class="right">
+    <div class="total"><small>SAPMA</small><span id="total">0</span></div>
+    <button class="icon" id="lbBtn" aria-label="Liderlik tablosu" title="Liderlik tablosu">
+      <svg viewBox="0 0 9 9"><path fill="#ffd166" d="M1 1h7v1H7v2H6v1H5v1h1v1h1v1H2V7h1V6h1V5H3V4H2V2H1z"/><path fill="#ffd166" d="M0 2h1v2H0zM8 2h1v2H8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="card" id="card">
+  <div class="k" id="qk">ANKET</div>
+  <h1 id="q">&nbsp;</h1>
+  <div class="tip" id="tip">Herkesin aklına geleni değil, kimsenin aklına gelmeyeni söyle.</div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="msg" id="msg"></div>
+  <form class="play" id="play" autocomplete="off">
+    <div class="timer idle" id="timer">
+      <svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="ring" cx="22" cy="22" r="18"/></svg>
+      <span id="secs">20</span>
+    </div>
+    <input id="inp" placeholder="cevabını yaz…" maxlength="32" aria-label="Cevap" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+    <button class="go" type="submit">SÖYLE</button>
+  </form>
+  <div class="res" id="res">
+    <div class="tier" id="rtier"></div>
+    <div class="desc" id="rdesc"></div>
+    <div class="pts" id="rpts"></div>
+    <button class="go" id="next" type="button">DEVAM ▸</button>
+  </div>
+</div>
+
+<div class="modal" id="end" role="dialog" aria-modal="true" aria-label="Günün sonucu">
+  <div class="sheet">
+    <div class="tabs">
+      <button id="tabRes" class="on" type="button">Sonucun</button>
+      <button id="tabLb" type="button">Liderler</button>
+    </div>
+    <div class="pane on" id="paneRes">
+      <div class="k2" id="eKicker">ANKET</div>
+      <div class="big"><span id="eScore">0</span><small>/700</small></div>
+      <div class="rank" id="eRank"></div>
+      <div class="where" id="eWhere"></div>
+      <div class="squares" id="eSq"></div>
+      <div class="rows" id="eRows"></div>
+      <form class="name" id="nameForm">
+        <label class="sr" for="nameInp">Liderlikte görünecek adın</label>
+        <input id="nameInp" maxlength="16" placeholder="Liderlikte görünecek adın" autocomplete="nickname">
+        <button class="ghost" type="submit">Kaydet</button>
+      </form>
+      <div class="btns">
+        <button class="go" id="share" type="button">SONUCU PAYLAŞ</button>
+        <button class="ghost" id="practice" type="button">Pratik turu</button>
+      </div>
+      <div class="next">Yeni anket <b id="countdown">--:--:--</b></div>
+    </div>
+    <div class="pane" id="paneLb">
+      <div class="k2" id="lbKicker">BUGÜNÜN EN SÜRÜDIŞILARI</div>
+      <ol class="lb" id="lbList"><li class="empty">Yükleniyor…</li></ol>
+      <div class="meta" id="lbMeta"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+/* ═════════ AYARLAR ═════════ */
+const SB_URL = 'https://mfnwtfibyfkhyulxduhn.supabase.co';
+const SB_KEY = 'sb_publishable_RSBi2fGMPB9o301xQGt2-A_CbIc_YP6';   // herkese açık anahtar; tablolar RLS ile kapalı, sadece sd_* fonksiyonları açık
+const LAUNCH = '2026-12-04';
+const PRIOR = 60;     // tohum dağılımının "sanal oyuncu" ağırlığı; gerçek veri arttıkça etkisi azalır
+const N = 240;        // meydandaki vatandaş sayısı
+const LIMIT = 20000;  // soru başına süre (ms)
+
+/* ═════════ SORU HAVUZU ═════════
+   DİKKAT: Sıra = veritabanındaki soru id'si. Yeni soruyu SONA ekle, sırayı değiştirme.
+   "Ad:ağırlık|takma,ad" — ağırlık yoksa geçerli ama nadir cevap. */
+const POOL = [
+ ['Bir meyve söyle.', `Elma:68,Muz:42,Çilek:34,Karpuz:24,Portakal:19,Kiraz:13,Armut:10,Üzüm:9,İncir:6,Nar:5,Şeftali:4,Ayva:3,Mandalina:2,Dut:1,
+  Kayısı,Erik,Kavun,Ananas,Kivi,Mango,Limon,Greyfurt,Böğürtlen,Ahududu|frambuaz,Yaban mersini,Vişne,Avokado,Hurma,Trabzon hurması|cennet elması,
+  Yenidünya|malta eriği,Kızılcık,Ejder meyvesi|pitaya,Papaya,Hindistan cevizi,Liçi,Mürver,Alıç,Muşmula,İğde,Kumkuat,Bergamot,Karambola|yıldız meyvesi,Pomelo,Guava,Çarkıfelek`],
+ ['Türkiye\'den bir il söyle.', `İstanbul:60,Ankara:35,İzmir:30,Antalya:18,Bursa:12,Trabzon:9,Eskişehir:8,Adana:7,Konya:6,Gaziantep|antep:5,Samsun:4,Mersin:4,Mardin:4,
+  Kayseri:3,Erzurum:3,Muğla|bodrum:3,Diyarbakır:3,Rize:2,Van:2,Çanakkale:2,Sinop:2,Hatay|antakya:2,Edirne:2,Nevşehir|kapadokya:2,Kars:1,Bolu:1,Malatya:1,Denizli:1,Şanlıurfa|urfa:1,Artvin:1,
+  Adıyaman,Afyonkarahisar|afyon,Ağrı,Amasya,Aydın,Balıkesir,Bilecik,Bingöl,Bitlis,Burdur,Çankırı,Çorum,Elazığ,Erzincan,Giresun,Gümüşhane,Hakkari,Isparta,
+  Kahramanmaraş|maraş,Kastamonu,Kırklareli,Kırşehir,Kocaeli|izmit,Kütahya,Manisa,Niğde,Ordu,Sakarya|adapazarı,Siirt,Sivas,Tekirdağ,Tokat,Tunceli|dersim,Uşak,Yozgat,
+  Zonguldak,Aksaray,Bayburt,Karaman,Kırıkkale,Batman,Şırnak,Bartın,Ardahan,Iğdır,Yalova,Karabük,Kilis,Osmaniye,Düzce`],
+ ['Bir renk söyle.', `Mavi:55,Kırmızı:50,Yeşil:30,Siyah:22,Mor:18,Sarı:16,Beyaz:12,Turuncu:9,Pembe:9,Lacivert:6,Gri:4,Kahverengi:3,Turkuaz:3,Bordo:2,Altın:1,
+  Gümüş,Bej,Haki,Lila,Eflatun,Fuşya,Mürdüm,Vişneçürüğü,Hardal,Zeytin yeşili,Krem,Somon,Mercan,Petrol mavisi|petrol,Çivit|indigo,Leylak,Fildişi,Bronz,Bakır,
+  Camgöbeği,Zümrüt,Lavanta,Şarap kırmızısı|şarap,Antrasit,Mint|nane yeşili,Magenta,Kiremit,Gece mavisi,Toprak,Yavruağzı,Ten rengi`],
+ ['Bir Avrupa ülkesi söyle.', `Almanya:50,Fransa:45,İtalya:35,İspanya:25,İngiltere|birleşik krallık:20,Hollanda:12,Yunanistan:10,İsviçre:8,Portekiz:6,Belçika:5,Norveç:4,İsveç:4,
+  Avusturya:3,Polonya:3,Danimarka:2,Rusya:2,Finlandiya:2,İrlanda:1,Macaristan:1,Çekya|çek cumhuriyeti:1,
+  İzlanda,Lüksemburg,Monako,Lihtenştayn,Andorra,San Marino,Vatikan,Malta,Hırvatistan,Slovenya,Slovakya,Romanya,Bulgaristan,Sırbistan,Bosna Hersek|bosna,
+  Karadağ,Arnavutluk,Kuzey Makedonya|makedonya,Kosova,Moldova,Ukrayna,Belarus|beyaz rusya,Litvanya,Letonya,Estonya,Kıbrıs,İskoçya,Galler`],
+ ['Bir sebze söyle.', `Domates:50,Patates:40,Salatalık:22,Biber:20,Patlıcan:20,Havuç:18,Soğan:15,Ispanak:12,Kabak:10,Fasulye|taze fasulye:9,Brokoli:7,Marul:5,Bezelye:4,
+  Lahana:3,Karnabahar:2,Pırasa:2,Sarımsak:1,
+  Enginar,Kereviz,Turp,Pancar,Bamya,Bakla,Semizotu,Roka,Maydanoz,Dereotu,Mantar,Brüksel lahanası,Kuşkonmaz,Börülce,Pazı,Tere,Şalgam,Mısır,Bal kabağı,
+  Yer elması,Taze soğan,Kara lahana,Isırgan,Labada,Kuzukulağı,Ebegümeci,Kıvırcık,Zencefil,Kapya,Nohut,Mercimek,Rezene,Kırmızı lahana,Hindiba`],
+ ['Bir spor dalı söyle.', `Futbol:80,Basketbol:45,Voleybol:35,Tenis:22,Yüzme:15,Atletizm|koşu:6,Boks:6,Güreş:5,Hentbol:4,Bisiklet:4,Masa tenisi|pinpon:3,Kayak:3,Golf:2,
+  Satranç:2,Okçuluk:2,Formula 1|f1:1,Eskrim:1,Badminton:1,Jimnastik:1,
+  Polo,Kriket,Ragbi,Beyzbol,Buz hokeyi|hokey,Curling,Su topu,Kürek,Yelken,Sörf,Dalış,Tırmanış,Karate,Tekvando,Judo,Halter,Bilardo,Dart,Bowling,Squash,
+  Triatlon,Maraton,Cirit,Pentatlon,Kano,Rafting,Binicilik,Buz pateni|paten,Kaykay,Snowboard,Bocce,Sumo,Muay thai,Kickboks,Amerikan futbolu,Softbol,
+  Lakros,Kabaddi,Sepak takraw,Yağlı güreş,Paraşüt,Krav maga,Kendo,Aikido`],
+ ['Bir müzik aleti söyle.', `Gitar:70,Piyano:50,Keman:30,Bağlama|saz:22,Davul:20,Flüt:10,Ud:8,Ney:6,Darbuka:5,Kanun:4,Klarnet:4,Saksafon:3,Akordeon:2,Trompet:2,
+  Çello|viyolonsel:1,Arp:1,Kemençe:1,
+  Zurna,Kaval,Tulum,Mey,Kabak kemane,Santur,Bendir,Def,Tef,Zil,Kontrbas,Bas gitar,Ukulele,Banjo,Mandolin,Obua,Fagot,Korno,Trombon,Tuba,Ksilofon,
+  Marimba,Timpani,Org,Mızıka|armonika,Kalimba,Sitar,Didgeridoo,Theremin,Gayda,Üçgen,Kastanyet,Sintisayzer|synth,Klavsen,Viyola,Cura,Tar,Çan,Rebab,Tanbur`],
+ ['Bir çiçek söyle.', `Gül:70,Lale:40,Papatya:35,Orkide:18,Menekşe:12,Karanfil:12,Ayçiçeği:10,Zambak:8,Sümbül:6,Nergis:5,Leylak:4,Yasemin:4,Manolya:3,Begonya:2,Kardelen:2,
+  Gelincik:2,Lavanta:2,Nilüfer:1,Şakayık:1,Ortanca:1,
+  Frezya,Kasımpatı|krizantem,Kamelya,Gardenya,Glayöl,Sardunya,Petunya,Fulya,Mimoza,Begonvil,Hanımeli,Çiğdem,Süsen|iris,Gerbera,Lotus,Mine çiçeği|mine,Aslanağzı,
+  Hüsnüyusuf,Camgüzeli,Atatürk çiçeği|ponsetya,Anemon,Yıldız çiçeği|dalya,Kına çiçeği,Unutmabeni,Çan çiçeği,Hercai menekşe,Kadife çiçeği,Ateş çiçeği,Saksı güzeli`],
+ ['Bir ağaç söyle.', `Çam:55,Meşe:30,Çınar:28,Zeytin:22,Söğüt:20,Kavak:18,Ceviz:14,Akasya:10,Ihlamur:9,Sedir:8,Kayın:6,Servi|selvi:5,Huş:4,Dişbudak:3,Erguvan:3,Ardıç:2,
+  Köknar:2,Palmiye:2,Okaliptüs:1,Sekoya:1,
+  Ladin,Gürgen,Kestane,Akçaağaç,Karaağaç,Kızılağaç,Melez,Porsuk,Sandal ağacı|sandal,Baobab,Maun,Tik,Bambu,Defne,Sakız ağacı|sakız,Mazı,Ginkgo|mabet ağacı,
+  Hurma ağacı,Andız,Sığla,Titrek kavak,Kocayemiş,Keçiboynuzu|harnup,Dut ağacı,Ahlat,Fıstık çamı,Ateş ağacı,Ejderha ağacı`],
+ ['Bir içecek söyle.', `Çay:55,Kahve|türk kahvesi:40,Su:40,Ayran:25,Kola:20,Meyve suyu:10,Limonata:10,Süt:8,Soda|maden suyu:6,Şalgam suyu|şalgam:6,Boza:4,Sahlep|salep:4,
+  Bira:3,Şarap:2,Rakı:2,Kefir:1,Smoothie:1,
+  Kombucha,Matcha,Sıcak çikolata|kakao,Ihlamur,Kuşburnu,Şerbet,Hoşaf|komposto,Gazoz,Soğuk çay|ice tea,Enerji içeceği,Milkshake,Frappe,Mate,Viski,Votka,Cin,
+  Likör,Kımız,Demirhindi,Meyan şerbeti|meyan,Mırra,Espresso,Latte,Kapuçino|cappuccino,Tarçınlı süt,Zencefilli gazoz,Ayva şerbeti,Hibiskus|hibiskus çayı`],
+ ['Bir Asya ülkesi söyle.', `Japonya:55,Çin:45,Güney Kore|kore:30,Hindistan:25,Tayland:12,Endonezya:8,Vietnam:8,Pakistan:6,Azerbaycan:6,İran:6,Kazakistan:5,Filipinler:4,
+  Malezya:4,Singapur:4,Afganistan:3,Irak:3,Suudi Arabistan:3,Özbekistan:3,Katar:2,Nepal:2,Kuzey Kore:2,Moğolistan:1,Türkmenistan:1,Kırgızistan:1,Gürcistan:1,
+  Bangladeş,Sri Lanka,Myanmar,Kamboçya,Laos,Butan|bhutan,Maldivler,Brunei,Doğu Timor,Tacikistan,Ürdün,Lübnan,Suriye,İsrail,Filistin,Kuveyt,Bahreyn,Umman,
+  Yemen,Birleşik Arap Emirlikleri|bae,Ermenistan,Tayvan`],
+ ['Bir meslek söyle.', `Doktor:50,Öğretmen:45,Mühendis:30,Avukat:20,Polis:15,Hemşire:10,Aşçı:10,Pilot:8,Asker:6,İtfaiyeci:6,Mimar:5,Hakim:4,Şoför:4,Berber|kuaför:4,
+  Garson:3,Çiftçi:3,Ressam:3,Yazılımcı|programcı:3,Diş hekimi|dişçi:3,Eczacı:2,Fırıncı:2,Bankacı:2,Gazeteci:2,Muhasebeci:2,Kasap:1,Terzi:1,Marangoz:1,Veteriner:1,Psikolog:1,
+  Arkeolog,Astronot,Balıkçı,Bekçi,Bahçıvan,Çoban,Dalgıç,Diyetisyen,Elektrikçi,Fotoğrafçı,Heykeltıraş,Kaptan,Kimyager,Kütüphaneci,Madenci,Matbaacı,Muhtar,
+  Noter,Oyuncu,Postacı,Rehber,Simitçi,Saatçi,Tesisatçı,Tercüman|çevirmen,Yönetmen,Zabıta,Kuyumcu,Çilingir,Bakkal,Manav,Kunduracı|ayakkabıcı,Besteci,Arıcı,
+  Ebe,Hostes,Kurye,Müzisyen,Astronom,Jeolog,Hattat,Cambaz,Sihirbaz,Palyaço`],
+ ['Bir mutfak eşyası söyle.', `Tencere:45,Kaşık:35,Çatal:30,Bıçak:30,Tava:25,Tabak:20,Bardak:15,Çaydanlık:10,Kepçe:6,Rende:5,Spatula:4,Süzgeç:3,Oklava|merdane:3,Cezve:3,
+  Kevgir:2,Fırın:2,Buzdolabı:2,Mikser:1,Blender:1,
+  Havan,Düdüklü tencere,Maşa,Tirbuşon,Konserve açacağı,Huni,Termos,Tost makinesi,Ekmek kızartma makinesi,Rondo|mutfak robotu,Kesme tahtası,Sac,Güveç,Wok,
+  Demlik,Sürahi,Kase,Fincan,Bulaşık makinesi,Davlumbaz,Mikrodalga,Tuzluk,Biberlik,Peçetelik,Sarımsak ezici,Soyacak,Mutfak tartısı|terazi,Kek kalıbı|kalıp,Tepsi,
+  Kahve makinesi,Semaver,Kazan,Lokum kalıbı,Mantı tahtası`],
+ ['Bir kuş söyle.', `Güvercin:45,Kartal:40,Serçe:30,Karga:25,Muhabbet kuşu:15,Papağan:15,Martı:14,Baykuş:12,Leylek:10,Penguen:6,Flamingo:5,Kumru:4,Tavus kuşu:4,Şahin:3,
+  Kanarya:3,Kırlangıç:3,Bülbül:2,Ördek:2,Kaz:1,Hindi:1,
+  Akbaba,Ağaçkakan,Atmaca,Balıkçıl,Bıldırcın,Çulluk,Doğan,Devekuşu|deve kuşu,Ebabil,Guguk kuşu,İbibik,Kakadu,Kaşıkçı kuşu,Keklik,Kuğu,Kızılgerdan,
+  Sinek kuşu|kolibri,Pelikan,Saksağan,Sığırcık,Sülün,Turna,Tukan,Toygar,Yalıçapkını,Albatros,Arı kuşu,Kerkenez,Çaylak,İskete,Saka,Kara tavuk,Emu,Kivi kuşu,Kondor`],
+];
+
+/* ═════════ YARDIMCILAR ═════════ */
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const trMap = {ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'};
+const norm = s => s.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>trMap[c]).replace(/[^a-z0-9]/g,'');
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t;}}return d[b.length];};
+const lsGet = (k,d=null) => { try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch{ return d; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} };
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function parsePool([q,src], id){
+  const items = src.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
+    const [nm,w=0] = s.split(':'); const [name,...al] = nm.split('|');
+    return { name:name.trim(), w:+w, keys:[name,...al].map(norm).filter(Boolean) };
+  });
+  const W = items.reduce((a,b)=>a+b.w,0) || 1;
+  items.forEach(it=>it.p = it.w/W);
+  return { id, q, items };
+}
+const QPOOL = POOL.map(parsePool);
+
+/* gün: İstanbul saatine göre */
+const istDay = (d=new Date()) => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const DAY = istDay();
+const dayNum = s => Math.floor(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10))/864e5);
+const ANKET_NO = dayNum(DAY) - dayNum(LAUNCH) + 1;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function todaysQuestions(){
+  const r = mulberry32(dayNum(DAY)*9973+17);
+  const ids = QPOOL.map(q=>q.id);
+  for(let i=ids.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+  return ids.slice(0,7).map(id=>QPOOL[id]);
+}
+const DATE_TR = new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'long'}).format(new Date());
+
+/* cihaz kimliği ve isim */
+let DEVICE = lsGet('sd:device');
+if(!DEVICE){ DEVICE = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16))); lsSet('sd:device', DEVICE); }
+let NAME = lsGet('sd:name');
+if(!NAME){ NAME = 'Vatandaş-' + String(Math.floor(1000+Math.random()*9000)); lsSet('sd:name', NAME); }
+
+/* ═════════ SUPABASE (düz fetch, SDK yok) ═════════ */
+async function rpc(fn, body, timeout=6000){
+  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), timeout);
+  try{
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+      method:'POST', signal:ctl.signal,
+      headers:{ 'apikey':SB_KEY, 'Content-Type':'application/json' },
+      body: JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error(fn+' '+r.status);
+    const txt = await r.text(); return txt ? JSON.parse(txt) : null;
+  } finally { clearTimeout(t); }
+}
+let realCounts = null;
+const realReady = rpc('sd_get_day',{p_day:DAY}).then(rows=>{
+  realCounts = new Map(); (rows||[]).forEach(([q,a,n])=>realCounts.set(q+'|'+a, n));
+}).catch(()=>{ realCounts = new Map(); });
+
+/* tohum + gerçek veri → 240 kişilik meydan */
+function crowdCounts(Q){
+  const real = Q.items.map(it => (realCounts && realCounts.get(Q.id+'|'+it.name)) || 0);
+  const raw = Q.items.map((it,i)=> it.p*PRIOR + real[i]);
+  const S = raw.reduce((a,b)=>a+b,0) || 1;
+  const exact = raw.map(v=>v/S*N);
+  const n = exact.map((v,i)=> raw[i]>0 ? Math.max(1,Math.floor(v)) : 0);
+  let left = N - n.reduce((a,b)=>a+b,0);
+  const order = exact.map((v,i)=>[v%1,i]).filter(([,i])=>raw[i]>0).sort((a,b)=>b[0]-a[0]);
+  for(let k=0; left>0 && order.length; k=(k+1)%order.length){ n[order[k][1]]++; left--; }
+  while(left<0){ const i=n.indexOf(Math.max(...n)); n[i]--; left++; }
+  return { n, real };
+}
+
+function match(items, raw){
+  const n=norm(raw); if(!n) return -1;
+  let best=-1,bd=99;
+  items.forEach((it,i)=>it.keys.forEach(k=>{const d=lev(n,k);const tol=k.length>=7?2:k.length>=4?1:0;if(d<=tol&&d<bd){bd=d;best=i;}}));
+  return best;
+}
+
+const TIERS = [
+  {id:'T', name:'Sürüdışı', color:'#ffd166', tc:1,  sq:'🟨', test:n=>n===0},
+  {id:'H', name:'Hücre',    color:'#ff5f45', tc:1,  sq:'🟥', test:n=>n/N<0.02},
+  {id:'R', name:'Renkli',   color:'#ff8a5c', tc:.8, sq:'🟧', test:n=>n/N<0.06},
+  {id:'S', name:'Soluk',    color:'#c9a9a2', tc:.4, sq:'🟫', test:n=>n/N<0.15},
+  {id:'G', name:'Sürü',     color:'#9aa1aa', tc:0,  sq:'⬜', test:()=>true},
+];
+const SILENT = {id:'Z', name:'Sessiz', color:'#5d646d', tc:0, sq:'⬛'};
+const TIER_BY = Object.fromEntries([...TIERS,SILENT].map(t=>[t.id,t]));
+const tierOf = n => TIERS.find(t=>t.test(n));
+const scoreOf = n => n===0 ? 100 : Math.max(3,Math.min(95,Math.round(100*(1-Math.log(n+1)/Math.log(N+1)))));
+const rankOf = t => t>=560?'Sürüdışı':t>=420?'Asi':t>=280?'Şüpheli':t>=140?'Uyumlu':'Sürünün kendisi';
+
+/* ═════════ TUVAL ═════════ */
+const cv=$('cv'), ctx=cv.getContext('2d');
+const card=$('card'), bar=$('bar'), labelsEl=$('labels');
+let Z=3, CW=0, CH=0, K=3, area={l:0,t:0,r:0,b:0};
+let people=[], player=null, ground=null;
+
+function resize(){
+  Z = (innerWidth<640 || innerHeight<780) ? 2 : 3;
+  const oldW=CW||1, oldH=CH||1;
+  CW=Math.ceil(innerWidth/Z); CH=Math.ceil(innerHeight/Z);
+  cv.width=CW; cv.height=CH; K=innerWidth/CW;
+  buildGround(); computeArea();
+  if(people.length){
+    people.forEach(p=>{ p.x*=CW/oldW; p.y*=CH/oldH; p.tx*=CW/oldW; p.ty*=CH/oldH; p.sx=p.x; p.sy=p.y; });
+    if(state==='result'||state==='walk') relayout();
+  }
+}
+function computeArea(){
+  const cr=card.getBoundingClientRect(), br=bar.getBoundingClientRect();
+  area={l:6, r:CW-6, t:cr.bottom/K+16, b:br.top/K-8};
+  if(area.b-area.t<40) area.t=Math.max(10,area.b-40);
+}
+function buildGround(){
+  ground=document.createElement('canvas'); ground.width=CW; ground.height=CH;
+  const g=ground.getContext('2d');
+  g.fillStyle='#0f1317'; g.fillRect(0,0,CW,CH);
+  for(let x=0;x<CW;x+=12) for(let y=0;y<CH;y+=12){
+    const v=(x*7+y*13)%5;
+    g.fillStyle = v===0?'#141920':v===1?'#13171d':'#12161b';
+    g.fillRect(x,y,11,11);
+  }
+  for(let i=0;i<CW*CH/900;i++){ g.fillStyle='rgba(255,255,255,0.018)'; g.fillRect(Math.random()*CW|0,Math.random()*CH|0,1+(Math.random()*3|0),1); }
+}
+
+const GREYS=['#8d949c','#7c838b','#959ca4','#6f767e','#a1a7ae','#858c94'];
+const HUES=['#5ec4b6','#9a87f2','#f2a24c','#7cc36b','#ec79ad','#62a9ea'];
+function makePerson(isPlayer){
+  return { x:0,y:0,tx:0,ty:0,sx:0,sy:0, kind: isPlayer?0:Math.floor(Math.random()*7),
+    grey: GREYS[Math.floor(Math.random()*GREYS.length)], tint:'#ff5f45', c:0, c0:0, c1:0,
+    wait:rnd(0,2500), speed:rnd(.010,.022), phase:rnd(0,6), t0:0, dur:0, player:isPlayer, group:null, mode:'wander' };
+}
+function initPeople(){
+  people=[];
+  for(let i=0;i<N;i++){ const p=makePerson(false); p.x=p.tx=p.sx=rnd(area.l,area.r); p.y=p.ty=p.sy=rnd(area.t,area.b); people.push(p); }
+  player=makePerson(true); player.c=player.c0=player.c1=1; player.mode='home';
+  placePlayerHome(true); people.push(player);
+}
+function placePlayerHome(snap){
+  const x=(area.l+area.r)/2, y=area.b-2;
+  if(snap){player.x=player.sx=x;player.y=player.sy=y;}
+  player.tx=x; player.ty=y; player.dur=0;
+}
+
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mixc=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const shade=(h,t)=>mixc(h,t>0?'#ffffff':'#000000',Math.abs(t));
+
+function drawPerson(p,now){
+  const moving = Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y)>0.6;
+  const bob = moving ? (Math.floor(now/120+p.phase)%2) : 0;
+  const x=Math.round(p.x)-2, y=Math.round(p.y);
+  const c=p.c;
+  const body = c>0 ? mixc(p.grey,p.tint,c) : p.grey;
+  const skin = c>0 ? mixc(shade(p.grey,.25),'#f0c39f',c) : shade(p.grey,.25);
+  const legs = shade(body,-.45);
+  const acc  = c>0 ? mixc(shade(p.grey,-.2),'#2a2030',c) : shade(p.grey,-.2);
+  const R=(dx,dy,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x+dx,y+dy,w,h);};
+  ctx.fillStyle='rgba(0,0,0,.3)'; ctx.fillRect(x,y,5,1);
+  const kid = p.kind===6, H = kid?8:11;
+  const by = y - H - (moving&&bob?1:0);
+  if(moving){ R(1,-3+(bob?0:1),1,3-(bob?0:1),legs); R(3,-3+(bob?1:0),1,3-(bob?1:0),legs); }
+  else { R(1,-3,1,3,legs); R(3,-3,1,3,legs); }
+  ctx.fillStyle=body; ctx.fillRect(x,by+3,5,kid?3:5);
+  ctx.fillStyle=skin; ctx.fillRect(x+1,by,3,3);
+  switch(p.kind){
+    case 1: R(0,by-y-1,5,1,acc); R(1,by-y-2,3,1,acc); break;
+    case 2: R(1,by-y,3,1,acc); R(0,by-y+1,1,3,acc); R(4,by-y+1,1,3,acc); break;
+    case 3: R(5,by-y+5,1,2,acc); break;
+    case 4: R(1,by-y,3,1,acc); break;
+    case 5: R(0,by-y+3,5,1,shade(body,.25)); break;
+  }
+  if(p.player){
+    ctx.fillStyle = c>.5 ? '#ffd166' : '#d4d8dd';
+    const ay = by - 6 + (Math.floor(now/300)%2);
+    ctx.fillRect(x,ay,5,1); ctx.fillRect(x+1,ay+1,3,1); ctx.fillRect(x+2,ay+2,1,1);
+  }
+}
+
+/* ═════════ OYUN DURUMU ═════════ */
+const QS = todaysQuestions();
+let state='ask', qi=0, results=[], groups=[], walkEnd=0, settleAt=0, chosen=-1, timerStart=0, timerOn=false;
+let counts=null, practice=false;
+
+function setPips(){
+  const el=$('pips'); el.innerHTML='';
+  for(let i=0;i<QS.length;i++){
+    const d=document.createElement('i'); d.className='pip'+(i===qi&&state!=='end'?' now':'');
+    if(results[i]) d.style.background=results[i].tier.color;
+    el.appendChild(d);
+  }
+  $('total').textContent=results.reduce((a,r)=>a+r.score,0);
+}
+
+function ask(){
+  state='ask'; chosen=-1; counts=null;
+  const q=QS[qi];
+  $('qk').innerHTML = practice ? `PRATİK · SORU <b>${qi+1}</b>/7` : `ANKET #${ANKET_NO} · ${DATE_TR} · SORU <b>${qi+1}</b>/7`;
+  $('q').textContent=q.q; card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+  $('tip').style.display = qi===0 ? '' : 'none';
+  bar.classList.remove('result');
+  const inp=$('inp'); inp.value=''; inp.disabled=false;
+  if(matchMedia('(pointer:fine)').matches) inp.focus({preventScroll:true});
+  labelsEl.innerHTML='';
+  const now=performance.now();
+  people.forEach(p=>{ if(!p.player){ p.mode='wander'; p.group=null; p.wait=rnd(0,900); p.tx=rnd(area.l,area.r); p.ty=rnd(area.t,area.b-8); p.c0=p.c; p.c1=0; } });
+  player.mode='home'; player.group=null; player.sx=player.x; player.sy=player.y; placePlayerHome(false);
+  player.c0=player.c; player.c1=avgTint(); player.tint='#ff5f45';
+  settleAt=now;
+  timerOn = qi>0; timerStart=now; updateTimer(LIMIT); $('timer').classList.toggle('idle',!timerOn);
+  setPips();
+  requestAnimationFrame(computeArea);
+}
+const avgTint = () => results.length ? results.reduce((a,r)=>a+r.tier.tc,0)/results.length : 1;
+
+function updateTimer(ms){
+  const s=Math.max(0,Math.ceil(ms/1000));
+  $('secs').textContent=s;
+  $('ring').style.strokeDashoffset = 113.1*(1-Math.max(0,ms)/LIMIT);
+  $('timer').classList.toggle('low', s<=5);
+}
+function flash(t){
+  const m=$('msg'); m.textContent=t; m.classList.add('show'); clearTimeout(flash.t); flash.t=setTimeout(()=>m.classList.remove('show'),1700);
+  const p=$('play'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
+}
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1600); }
+
+async function submit(raw){
+  if(state!=='ask') return;
+  const q=QS[qi];
+  let idx=-1;
+  if(raw!==null){
+    idx=match(q.items,raw);
+    if(idx<0){ flash(norm(raw)?'Bu cevabı tanımıyoruz. Başka bir şey dene.':'Bir şey yazmalısın.'); return; }
+  }
+  state='lock'; timerOn=false;
+  chosen=idx;
+  $('inp').value = idx>=0 ? q.items[idx].name : '';
+  $('inp').disabled=true;
+  if(!realCounts) await Promise.race([realReady, new Promise(r=>setTimeout(r,1500))]);
+  counts = crowdCounts(q);
+  sortCrowd();
+}
+
+function buildGroups(){
+  const q=QS[qi];
+  const gs=q.items.map((it,i)=>({i,name:it.name,n:counts.n[i],tot:counts.n[i]+(i===chosen?1:0)})).filter(g=>g.tot>0).sort((a,b)=>b.tot-a.tot);
+  let hueI=0;
+  gs.forEach(g=>{
+    g.mine = g.i===chosen;
+    const t=tierOf(g.n);
+    g.tc = g.mine ? t.tc : t.tc*.5;
+    g.tint = g.mine ? (g.n===0?'#ffd166':'#ff5f45') : HUES[(hueI++)%HUES.length];
+  });
+  return gs;
+}
+function layoutGroups(gs){
+  const AW=area.r-area.l, AH=area.b-area.t;
+  const labH = 46/K, padX=10, small=innerWidth<640;
+  const STEPS=14;
+  for(let step=0; step<=STEPS; step++){
+    const s=1-step*.05;
+    const sw=Math.max(3,Math.round(7*s)), sh=Math.max(3,Math.round(9*s));
+    const gap=Math.max(small?4:6,Math.round((small?10:16)*s));
+    const rows=[]; let row=[], rw=0;
+    gs.forEach(g=>{
+      const cols=Math.max(1,Math.ceil(Math.sqrt(g.tot*(small?3:1.7))));
+      const r=Math.ceil(g.tot/cols);
+      const lw=(g.name.length*(small?7:8.5)+8)/K;
+      g.cols=cols; g.rows=r; g.w=Math.max(cols*sw, lw, 5); g.h=(r-1)*sh+12+labH;
+      if(row.length && rw+gap+g.w>AW-padX*2){ rows.push(row); row=[]; rw=0; }
+      rw += (row.length?gap:0)+g.w; row.push(g);
+    });
+    if(row.length) rows.push(row);
+    const rowGap=Math.round(gap*.8);
+    const totalH = rows.reduce((a,r)=>a+Math.max(...r.map(g=>g.h)),0) + (rows.length-1)*rowGap;
+    if(totalH<=AH || step===STEPS){
+      let y = area.t + Math.max(0,(AH-totalH)/2);
+      rows.forEach(r=>{
+        const w=r.reduce((a,g)=>a+g.w,0)+(r.length-1)*gap;
+        let x = area.l + (AW-w)/2;
+        const rh=Math.max(...r.map(g=>g.h));
+        r.forEach(g=>{
+          const bw=g.cols*sw, ox=x+(g.w-bw)/2, top=y+(rh-g.h);
+          g.slots=[];
+          for(let k=0;k<g.tot;k++){ const c=k%g.cols, rr=Math.floor(k/g.cols);
+            g.slots.push({x:ox+c*sw+sw/2+rnd(-.6,.6), y:top+12+rr*sh+rnd(-.5,.5)}); }
+          g.cx=x+g.w/2; g.ly=top+12+(g.rows-1)*sh+3;
+          g.box={x:ox-3,y:top-1,w:bw+5,h:(g.rows-1)*sh+15};
+          x+=g.w+gap;
+        });
+        y+=rh+rowGap;
+      });
+      return;
+    }
+  }
+}
+
+function sortCrowd(){
+  state='walk';
+  groups=buildGroups(); layoutGroups(groups);
+  const now=performance.now();
+  const crowd=people.filter(p=>!p.player).sort(()=>Math.random()-.5);
+  let k=0;
+  groups.forEach(g=>{
+    const slots=[...g.slots];
+    if(g.mine){ slots.sort((a,b)=>(b.y-a.y)||Math.abs(a.x-g.cx)-Math.abs(b.x-g.cx)); assign(player,slots.shift(),now,450,g); }
+    slots.forEach(s=>{ const p=crowd[k++]; if(p) assign(p,s,now,rnd(150,650),g); });
+  });
+  if(chosen<0){ player.mode='walk'; player.group=null; player.sx=player.x; player.sy=player.y; placePlayerHome(false); player.t0=now; player.dur=1; }
+  people.forEach(p=>{
+    if(!isFinite(p.x)||!isFinite(p.y)){p.x=p.sx=p.tx;p.y=p.sy=p.ty;}
+    if(!isFinite(p.dur)) p.dur=600;
+  });
+  walkEnd = Math.min(now+3500, Math.max(...people.map(p=>p.mode==='walk'?p.t0+p.dur:0)) + 200);
+  if(!isFinite(walkEnd)) walkEnd=now+2500;
+}
+function assign(p,s,now,delay,g){
+  p.mode='walk'; p.sx=p.x; p.sy=p.y; p.tx=s.x; p.ty=s.y;
+  const d=Math.hypot(p.tx-p.x,p.ty-p.y);
+  p.t0=now+delay; p.dur=Math.min(1900,Math.max(450,d/.11)); p.group=g;
+}
+
+function settle(){
+  state='result'; settleAt=performance.now();
+  const q=QS[qi];
+  let tier,score,n=0,name='';
+  if(chosen<0){ tier=SILENT; score=0; }
+  else { n=counts.n[chosen]; name=q.items[chosen].name; tier=tierOf(n); score=scoreOf(n); }
+  results[qi]={tier,score,name,n,qid:q.id};
+  people.forEach(p=>{ p.c0=p.c; const g=p.group;
+    if(p.player){ p.c1 = tier.tc; p.tint = tier.id==='T'?'#ffd166':'#ff5f45'; }
+    else if(g){ p.c1=g.tc; p.tint=g.tint; } else p.c1=0; });
+  drawLabels();
+  $('rtier').textContent=tier.name; $('rtier').style.color=tier.color;
+  let d;
+  if(chosen<0) d='Süre doldu. Sustun, sürü senin yerine konuştu.';
+  else if(n===0) d=`<q>${esc(name)}</q> · Bunu meydanda bir tek sen söyledin.`;
+  else if(tier.id==='H') d=`<q>${esc(name)}</q> · ${n} kişi daha aynı şeyi dedi. Artık aynı renktesiniz.`;
+  else if(tier.id==='R') d=`<q>${esc(name)}</q> · ${n} kişiyle aynı yerdesin. Hâlâ göze batıyorsun.`;
+  else if(tier.id==='S') d=`<q>${esc(name)}</q> · ${n} kişi seninle aynı. Rengin soluyor.`;
+  else d=`<q>${esc(name)}</q> · ${n} kişi aynı şeyi söyledi. Sürüye karıştın.`;
+  $('rdesc').innerHTML=d;
+  countUp($('rpts'), score, '+'); $('rpts').style.color=tier.color;
+  $('next').textContent = qi===QS.length-1 ? 'SONUÇ ▸' : 'DEVAM ▸';
+  bar.classList.add('result');
+  setPips();
+  setTimeout(()=>$('next').focus({preventScroll:true}),60);
+}
+function countUp(el,to,prefix=''){
+  const t0=performance.now(), d=500;
+  el.textContent=prefix+to;   // arka planda rAF dursa bile doğru değer görünsün
+  (function f(t){ const k=Math.min(1,(t-t0)/d); el.textContent=prefix+Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(f); })(t0);
+}
+function drawLabels(){
+  labelsEl.innerHTML='';
+  const small=innerWidth<640;
+  groups.forEach((g,idx)=>{
+    if(small && !g.mine && idx>5 && g.tot<3) return;
+    const d=document.createElement('div'); d.className='lbl'+(g.mine?' me':'');
+    d.style.left=(g.cx*K)+'px'; d.style.top=(g.ly*K)+'px';
+    d.innerHTML=`<b>${esc(g.name)}</b>${g.n}${g.mine?'<br><span class="you">SEN</span>':''}`;
+    labelsEl.appendChild(d);
+    setTimeout(()=>d.classList.add('show'), 60+idx*35);
+  });
+}
+function relayout(){
+  layoutGroups(groups);
+  const used=new Map();
+  people.forEach(p=>{ const g=p.group; if(!g||!g.slots) return; const i=used.get(g)||0; const s=g.slots[i]; used.set(g,i+1); if(s){p.x=p.tx=p.sx=s.x;p.y=p.ty=p.sy=s.y;} });
+  if(state==='result') drawLabels();
+}
+
+function next(){
+  if(state!=='result') return;
+  if(qi<QS.length-1){ qi++; ask(); } else finish();
+}
+
+/* ═════════ BİTİŞ / LİDERLİK ═════════ */
+function finish(){
+  state='end'; labelsEl.innerHTML='';
+  const total=results.reduce((a,r)=>a+r.score,0);
+  const rec = { day:DAY, total, results: results.map(r=>({t:r.tier.id,s:r.score,a:r.name,n:r.n,q:r.qid})), submitted:false, practice };
+  if(!practice){ lsSet('sd:day:'+DAY, rec); submitRun(rec); }
+  $('q').textContent = practice ? 'Pratik turu bitti.' : 'Bugünün anketi tamamlandı.'; $('tip').style.display='none';
+  $('qk').innerHTML = practice ? 'PRATİK' : `ANKET #${ANKET_NO} · ${DATE_TR}`;
+  showEnd(rec);
+  people.forEach(p=>{ if(!p.player){ p.mode='wander'; p.group=null; p.wait=rnd(0,600); p.c0=p.c; p.c1=0; } });
+  player.c0=player.c; player.c1=avgTint(); player.tint='#ff5f45'; settleAt=performance.now();
+  player.sx=player.x; player.sy=player.y; placePlayerHome(false); player.mode='home';
+}
+async function submitRun(rec){
+  try{
+    const res = await rpc('sd_finish_run', {
+      p_day:DAY, p_device:DEVICE, p_name:NAME, p_score:rec.total,
+      p_squares: rec.results.map(r=>r.t).join(''),
+      p_qs: rec.results.map(r=>r.q), p_answers: rec.results.map(r=>r.a||'')
+    });
+    rec.submitted=true; rec.rank=res.rank; rec.players=res.total; lsSet('sd:day:'+DAY, rec);
+    showWhere(rec); lbCache=null;
+  }catch(e){ $('eWhere').textContent='Sonuç kaydedilemedi, sayfayı yenileyince tekrar denenecek.'; }
+}
+function showWhere(rec){
+  if(rec.practice){ $('eWhere').textContent='Pratik turu · listeye yazılmaz'; return; }
+  $('eWhere').textContent = rec.rank ? `Bugün ${rec.players} kişi arasında ${rec.rank}. sıradasın` : 'Kaydediliyor…';
+}
+function showEnd(rec){
+  $('eKicker').textContent = rec.practice ? 'PRATİK TURU' : `ANKET #${ANKET_NO} · ${DATE_TR}`;
+  countUp($('eScore'), rec.total);
+  $('eRank').textContent=rankOf(rec.total);
+  $('eRank').style.color = rec.total>=560?'#ffd166':rec.total>=420?'#ff5f45':rec.total>=280?'#ff8a5c':'#9aa1aa';
+  $('eSq').innerHTML=rec.results.map(r=>`<i style="background:${TIER_BY[r.t].color}" title="${TIER_BY[r.t].name}"></i>`).join('');
+  $('eRows').innerHTML=rec.results.map(r=>`<div><span>${QPOOL[r.q].q.replace(/\.$/,'')}</span><b>${esc(r.a||'—')}<i>${r.s}</i></b></div>`).join('');
+  $('nameInp').value=NAME;
+  $('nameForm').style.display = rec.practice ? 'none' : '';
+  $('tabRes').style.display='';
+  showWhere(rec);
+  setTab('res');
+  $('end').classList.add('show'); bar.style.visibility='hidden';
+  setPips();
+}
+function shareText(rec){
+  return `SÜRÜDIŞI #${ANKET_NO}\n${rec.results.map(r=>TIER_BY[r.t].sq).join('')}\nSapma ${rec.total}/700 · ${rankOf(rec.total)}\n${location.href.split('#')[0]}`;
+}
+
+let lbCache=null, lbAt=0;
+async function loadLb(){
+  const list=$('lbList');
+  if(!lbCache || performance.now()-lbAt>30000){
+    list.innerHTML='<li class="empty">Yükleniyor…</li>';
+    try{ lbCache = await rpc('sd_leaderboard',{p_day:DAY,p_limit:25}) || []; lbAt=performance.now(); }
+    catch{ list.innerHTML='<li class="empty">Liderlik tablosuna ulaşılamadı.</li>'; return; }
+  }
+  const rec = lsGet('sd:day:'+DAY);
+  if(!lbCache.length){ list.innerHTML='<li class="empty">Bugün henüz kimse bitirmedi. İlk sen ol.</li>'; $('lbMeta').textContent=''; return; }
+  let meMarked=false;
+  list.innerHTML = lbCache.map((r,i)=>{
+    const me = !meMarked && rec && rec.submitted && r.score===rec.total && r.name===NAME;
+    if(me) meMarked=true;
+    const sq=[...(r.squares||'')].map(c=>`<i style="background:${(TIER_BY[c]||SILENT).color}"></i>`).join('');
+    return `<li class="${me?'me':''}"><span class="n">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="sq">${sq}</span><span class="sc">${r.score}</span></li>`;
+  }).join('');
+  $('lbMeta').textContent = rec && rec.rank && !meMarked ? `Sen: ${rec.rank}. sıra · ${rec.total} puan` : `${DATE_TR} · İstanbul saatiyle gece yarısı sıfırlanır`;
+}
+function setTab(t){
+  $('tabRes').classList.toggle('on',t==='res'); $('tabLb').classList.toggle('on',t==='lb');
+  $('paneRes').classList.toggle('on',t==='res'); $('paneLb').classList.toggle('on',t==='lb');
+  if(t==='lb') loadLb();
+}
+function tickCountdown(){
+  const ist = new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Istanbul'}));
+  const mid = new Date(ist); mid.setHours(24,0,0,0);
+  const s=Math.max(0,Math.floor((mid-ist)/1000));
+  const h=String(Math.floor(s/3600)).padStart(2,'0'), m=String(Math.floor(s%3600/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0');
+  $('countdown').textContent=`${h}:${m}:${ss}`;
+  if(istDay()!==DAY && state==='end') location.reload();
+}
+
+/* ═════════ DÖNGÜ ═════════ */
+let last=performance.now();
+function frame(now){
+  try{ tick(now); }catch(err){ console.error(err); }
+  requestAnimationFrame(frame);
+}
+function tick(now){
+  const dt=Math.max(0,Math.min(50,now-last)); last=now;
+  ctx.drawImage(ground,0,0);
+  ctx.fillStyle='#1a2027'; ctx.fillRect(0,Math.round(area.t-7),CW,1); ctx.fillRect(0,Math.round(area.b+4),CW,1);
+
+  for(const p of people){
+    if(p.mode==='wander'){
+      if(p.wait>0) p.wait-=dt;
+      else {
+        const dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy), st=p.speed*dt;
+        if(d<=st || d<0.01){ p.x=p.tx; p.y=p.ty; p.wait=rnd(400,3200);
+          const r=rnd(8,40), a=rnd(0,6.28);
+          p.tx=Math.min(area.r,Math.max(area.l,p.x+Math.cos(a)*r)); p.ty=Math.min(area.b-8,Math.max(area.t,p.y+Math.sin(a)*r*.6)); }
+        else { p.x+=dx/d*st; p.y+=dy/d*st; }
+      }
+    } else if(p.mode==='home'){
+      const dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy), st=.08*dt;
+      if(d<=st||d<0.01){p.x=p.tx;p.y=p.ty;} else {p.x+=dx/d*st;p.y+=dy/d*st;}
+    } else if(p.mode==='walk'){
+      const k=Math.max(0,Math.min(1,(now-p.t0)/p.dur)); const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      p.x=p.sx+(p.tx-p.sx)*e; p.y=p.sy+(p.ty-p.sy)*e;
+    }
+    if(!isFinite(p.x)||!isFinite(p.y)){ p.x=isFinite(p.tx)?p.tx:(area.l+area.r)/2; p.y=isFinite(p.ty)?p.ty:area.b-4; }
+    const ck=Math.min(1,(now-settleAt)/700); p.c=p.c0+(p.c1-p.c0)*ck;
+  }
+  if(state==='walk' && now>walkEnd) settle();
+
+  if(state==='result'){
+    const g=groups.find(g=>g.mine);
+    if(g&&g.box){ const a=.35+.25*Math.sin(now/260); ctx.strokeStyle=`rgba(255,209,102,${a})`; ctx.lineWidth=1; ctx.setLineDash([2,2]);
+      ctx.strokeRect(Math.round(g.box.x)+.5,Math.round(g.box.y)+.5,Math.round(g.box.w),Math.round(g.box.h)); ctx.setLineDash([]); }
+  }
+  people.sort((a,b)=>a.y-b.y);
+  for(const p of people) drawPerson(p,now);
+
+  if(state==='ask' && timerOn){
+    const left=LIMIT-(now-timerStart); updateTimer(left);
+    if(left<=0){ timerOn=false; submit(null); }
+  }
+}
+
+/* ═════════ OLAYLAR ═════════ */
+$('play').addEventListener('submit',e=>{ e.preventDefault(); submit($('inp').value); });
+$('inp').addEventListener('input',()=>{ if(state==='ask'&&!timerOn){ timerOn=true; timerStart=performance.now(); $('timer').classList.remove('idle'); } });
+$('next').addEventListener('click',next);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && state==='result' && document.activeElement!==$('next')){ e.preventDefault(); next(); }
+  if(e.key==='Escape' && $('end').classList.contains('show') && state!=='end') closeEnd();
+});
+$('share').addEventListener('click',async()=>{
+  const rec = practice ? {results:results.map(r=>({t:r.tier.id})), total:results.reduce((a,r)=>a+r.score,0)} : lsGet('sd:day:'+DAY);
+  if(!rec) return;
+  const t=shareText(rec);
+  try{
+    if(navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({text:t});
+    else { await navigator.clipboard.writeText(t); toast('Kopyalandı'); }
+  }catch{}
+});
+$('practice').addEventListener('click',()=>{
+  practice=true; results=[]; qi=0; $('end').classList.remove('show'); bar.style.visibility='';
+  ask();
+});
+$('tabRes').addEventListener('click',()=>setTab('res'));
+$('tabLb').addEventListener('click',()=>setTab('lb'));
+$('nameForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=$('nameInp').value.trim().slice(0,16);
+  if(!v) return;
+  NAME=v; lsSet('sd:name',NAME); lbCache=null;
+  const rec=lsGet('sd:day:'+DAY);
+  try{ if(rec && rec.submitted) await rpc('sd_rename',{p_day:DAY,p_device:DEVICE,p_name:NAME}); toast('Ad kaydedildi'); }
+  catch{ toast('Kaydedilemedi'); }
+});
+function closeEnd(){ $('end').classList.remove('show'); bar.style.visibility=''; $('tabRes').style.display=''; }
+$('lbBtn').addEventListener('click',()=>{
+  if($('end').classList.contains('show')){ setTab('lb'); return; }
+  const rec=lsGet('sd:day:'+DAY);
+  if(rec && state==='end'){ showEnd(rec); setTab('lb'); return; }
+  // oyun sırasında: sadece liderlik sekmesi, kapatınca oyuna dön
+  $('tabRes').style.display='none'; setTab('lb'); $('end').classList.add('show');
+});
+$('end').addEventListener('click',e=>{ if(e.target===$('end') && state!=='end') closeEnd(); });
+addEventListener('resize',resize);
+
+/* ═════════ BAŞLAT ═════════ */
+resize(); initPeople();
+if(document.fonts) document.fonts.ready.then(computeArea);
+setInterval(tickCountdown,1000); tickCountdown();
+
+const saved = lsGet('sd:day:'+DAY);
+if(saved && !saved.practice){
+  results = saved.results.map(r=>({tier:TIER_BY[r.t], score:r.s, name:r.a, n:r.n, qid:r.q}));
+  qi=QS.length-1; state='end';
+  $('q').textContent='Bugünün anketi tamamlandı.'; $('qk').innerHTML=`ANKET #${ANKET_NO} · ${DATE_TR}`; $('tip').style.display='none';
+  player.c=player.c0=player.c1=avgTint();
+  showEnd(saved);
+  if(!saved.submitted) submitRun(saved);
+} else {
+  ask();
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
